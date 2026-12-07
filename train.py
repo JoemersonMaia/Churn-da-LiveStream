@@ -91,17 +91,26 @@ onehot = encoding.OneHotEncoder(variables=best_freatures, ignore_format=True)
 # %%
 
 ## MODEL ##
-from sklearn import linear_model
-from sklearn import naive_bayes
+
 from sklearn import ensemble
 
-##model = linear_model.LogisticRegression(penalty=None, random_state=42, max_iter=1000000)
-## model = naive_bayes.BernoulliNB()
 model = ensemble.RandomForestClassifier(random_state=42,
-                                        min_samples_leaf=20,
-                                        n_jobs=-1,
-                                        n_estimators=1000,
+                                        n_jobs=2,
                                         )
+
+
+params = {
+    "Model__min_samples_leaf" : [15,20,25,30,50],
+    "Model__n_estimators": [100,200,500,1000],
+    "Model__criterion" : ["gini", "entropy", "log_loss"] 
+}
+
+grid = model_selection.GridSearchCV(model, 
+                                    params, 
+                                    cv=3, 
+                                    scoring="roc_auc",
+                                    verbose=4
+                                    )
 
 model_pipeline = pipeline.Pipeline(
     steps=[
@@ -110,6 +119,7 @@ model_pipeline = pipeline.Pipeline(
         ("Model", model)
     ]
 )
+
 import mlflow
 from sklearn import metrics
 
@@ -118,26 +128,27 @@ mlflow.set_experiment(experiment_name="Churn_exp")
 mlflow.sklearn.autolog()
 
 with mlflow.start_run(run_name=model.__str__()):
-    model_pipeline.fit(X_train[best_freatures], y_train)
 
-    y_train_predict = model_pipeline.predict(X_train[best_freatures])
-    y_train_proba = model_pipeline.predict_proba(X_train[best_freatures])[:, 1]
+    grid.fit(X_train[best_freatures], y_train)
+
+    y_train_predict = grid.predict(X_train[best_freatures])
+    y_train_proba = grid.predict_proba(X_train[best_freatures])[:, 1]
     acc_train = metrics.accuracy_score(y_train, y_train_predict)
     auc_train = metrics.roc_auc_score(y_train, y_train_proba)
     roc_train = metrics.roc_curve(y_train, y_train_proba)
     print("acuracia treino", acc_train)
     print("AUC treino", auc_train)
 
-    y_test_predict = model_pipeline.predict(X_test[best_freatures])
-    y_test_proba = model_pipeline.predict_proba(X_test[best_freatures])[:, 1]
+    y_test_predict = grid.predict(X_test[best_freatures])
+    y_test_proba = grid.predict_proba(X_test[best_freatures])[:, 1]
     acc_test = metrics.accuracy_score(y_test, y_test_predict)
     auc_test = metrics.roc_auc_score(y_test, y_test_proba)
     roc_test = metrics.roc_curve(y_test, y_test_proba)
     print("acuracia test", acc_test)
     print("AUC test", auc_test)
 
-    y_oot_predict = model_pipeline.predict(oot[best_freatures])
-    y_oot_proba = model_pipeline.predict_proba(oot[best_freatures])[:, 1]
+    y_oot_predict = grid.predict(oot[best_freatures])
+    y_oot_proba = grid.predict_proba(oot[best_freatures])[:, 1]
     acc_oot = metrics.accuracy_score(oot[target], y_oot_predict)
     auc_oot = metrics.roc_auc_score(oot[target], y_oot_proba)
     roc_oot = metrics.roc_curve(oot[target], y_oot_proba)
@@ -152,6 +163,7 @@ with mlflow.start_run(run_name=model.__str__()):
         "acc_oot": acc_oot,
         "auc_oot": auc_oot,
     })
+    
 # %%
 
 plt.plot(roc_train[0], roc_train[1])
@@ -164,4 +176,6 @@ plt.legend([
     f"Teste: {100*auc_test:.2f}",
     f"Out-of-Time: {100*auc_oot:.2f}",
 ])
+
+plt.show()
 # %%
