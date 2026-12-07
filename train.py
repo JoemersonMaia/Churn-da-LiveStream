@@ -1,6 +1,6 @@
 # %%
 
-import pandas as pd
+import pandas as pd 
 
 df = pd.read_csv("abt_churn.csv")
 df.head()
@@ -92,46 +92,76 @@ onehot = encoding.OneHotEncoder(variables=best_freatures, ignore_format=True)
 
 ## MODEL ##
 from sklearn import linear_model
+from sklearn import naive_bayes
+from sklearn import ensemble
 
-reg = linear_model.LogisticRegression(penalty=None, random_state=42, max_iter=1000000)
+##model = linear_model.LogisticRegression(penalty=None, random_state=42, max_iter=1000000)
+## model = naive_bayes.BernoulliNB()
+model = ensemble.RandomForestClassifier(random_state=42,
+                                        min_samples_leaf=20,
+                                        n_jobs=-1,
+                                        n_estimators=1000,
+                                        )
+
 model_pipeline = pipeline.Pipeline(
     steps=[
         ("Discretizar", tree_discretisation),
         ("Onehot", onehot),
-        ("Model", reg)
+        ("Model", model)
     ]
 )
-
-model_pipeline.fit(X_train, y_train)
-
-# %%
-
+import mlflow
 from sklearn import metrics
 
-y_train_predict = model_pipeline.predict(X_train)
-y_train_proba = model_pipeline.predict_proba(X_train)[:,1]
-acc_train = metrics.accuracy_score(y_train, y_train_predict)
-auc_train = metrics.roc_auc_score(y_train, y_train_proba)
+mlflow.set_tracking_uri("http://127.0.0.1:5000")
+mlflow.set_experiment(experiment_name="Churn_exp")
+mlflow.sklearn.autolog()
 
-print("acuracia treino", acc_train)
-print("AUC treio",  auc_train)
+with mlflow.start_run(run_name=model.__str__()):
+    model_pipeline.fit(X_train[best_freatures], y_train)
 
+    y_train_predict = model_pipeline.predict(X_train[best_freatures])
+    y_train_proba = model_pipeline.predict_proba(X_train[best_freatures])[:, 1]
+    acc_train = metrics.accuracy_score(y_train, y_train_predict)
+    auc_train = metrics.roc_auc_score(y_train, y_train_proba)
+    roc_train = metrics.roc_curve(y_train, y_train_proba)
+    print("acuracia treino", acc_train)
+    print("AUC treino", auc_train)
+
+    y_test_predict = model_pipeline.predict(X_test[best_freatures])
+    y_test_proba = model_pipeline.predict_proba(X_test[best_freatures])[:, 1]
+    acc_test = metrics.accuracy_score(y_test, y_test_predict)
+    auc_test = metrics.roc_auc_score(y_test, y_test_proba)
+    roc_test = metrics.roc_curve(y_test, y_test_proba)
+    print("acuracia test", acc_test)
+    print("AUC test", auc_test)
+
+    y_oot_predict = model_pipeline.predict(oot[best_freatures])
+    y_oot_proba = model_pipeline.predict_proba(oot[best_freatures])[:, 1]
+    acc_oot = metrics.accuracy_score(oot[target], y_oot_predict)
+    auc_oot = metrics.roc_auc_score(oot[target], y_oot_proba)
+    roc_oot = metrics.roc_curve(oot[target], y_oot_proba)
+    print("acuracia oot", acc_oot)
+    print("AUC oot", auc_oot)
+
+    mlflow.log_metrics({
+        "acc_train": acc_train,
+        "auc_train": auc_train,
+        "acc_test": acc_test,
+        "auc_test": auc_test,
+        "acc_oot": acc_oot,
+        "auc_oot": auc_oot,
+    })
 # %%
-y_test_predict = model_pipeline.predict(X_test)
-y_test_proba = model_pipeline.predict_proba(X_test)[:,1]
-acc_test = metrics.accuracy_score(y_test, y_test_predict)
-auc_test = metrics.roc_auc_score(y_test, y_test_proba)
 
-print("acuracia test", acc_test)
-print("AUC test",auc_test)
-
-y_oot_predict = model_pipeline.predict(oot[features])
-y_oot_proba = model_pipeline.predict_proba(oot[features])[:,1]
-acc_oot = metrics.accuracy_score(oot[target], y_oot_predict)
-auc_oot = metrics.roc_auc_score(oot[target], y_oot_proba)
-
-print("acuracia oot", acc_oot)
-print("AUC oot",auc_oot)
-
+plt.plot(roc_train[0], roc_train[1])
+plt.plot(roc_test[0], roc_test[1])
+plt.plot(roc_oot[0], roc_oot[1])
+plt.grid(True)
+plt.title("Curca Roc")
+plt.legend([
+    f"Treino: {100*auc_train:.2f}",
+    f"Teste: {100*auc_test:.2f}",
+    f"Out-of-Time: {100*auc_oot:.2f}",
+])
 # %%
-
