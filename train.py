@@ -1,6 +1,14 @@
 # %%
-
+from sklearn import tree
+import matplotlib.pyplot as plt
+from sklearn import ensemble
 import pandas as pd 
+import mlflow
+from sklearn import metrics
+
+mlflow.set_tracking_uri("http://127.0.0.1:5000")
+mlflow.set_experiment(experiment_name="Churn_exp")
+mlflow.sklearn.autolog()
 
 df = pd.read_csv("abt_churn.csv")
 df.head()
@@ -48,8 +56,6 @@ sumario["diff_rel"] = sumario[0] / sumario[1]
 sumario.sort_values(by=["diff_rel"], ascending=False)
 
 # %%
-from sklearn import tree
-import matplotlib.pyplot as plt
 
 arvore = tree.DecisionTreeClassifier(random_state=42)
 arvore.fit(X_train, y_train)
@@ -92,17 +98,15 @@ onehot = encoding.OneHotEncoder(variables=best_freatures, ignore_format=True)
 
 ## MODEL ##
 
-from sklearn import ensemble
-
 model = ensemble.RandomForestClassifier(random_state=42,
                                         n_jobs=2,
                                         )
 
 
 params = {
-    "Model__min_samples_leaf" : [15,20,25,30,50],
-    "Model__n_estimators": [100,200,500,1000],
-    "Model__criterion" : ["gini", "entropy", "log_loss"] 
+    "min_samples_leaf" : [15,20,25,30,50],
+    "n_estimators": [100,200,500,1000],
+    "criterion" : ["gini", "entropy", "log_loss"] 
 }
 
 grid = model_selection.GridSearchCV(model, 
@@ -116,16 +120,9 @@ model_pipeline = pipeline.Pipeline(
     steps=[
         ("Discretizar", tree_discretisation),
         ("Onehot", onehot),
-        ("Model", model)
+        ("Grid", grid)
     ]
 )
-
-import mlflow
-from sklearn import metrics
-
-mlflow.set_tracking_uri("http://127.0.0.1:5000")
-mlflow.set_experiment(experiment_name="Churn_exp")
-mlflow.sklearn.autolog()
 
 with mlflow.start_run(run_name=model.__str__()):
 
