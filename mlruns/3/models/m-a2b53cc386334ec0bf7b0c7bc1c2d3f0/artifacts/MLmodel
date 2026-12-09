@@ -1,0 +1,59 @@
+artifact_path: "/home/joemerson/\xC1rea de trabalho/Churn-da-LiveStream/mlruns/3/models/m-a2b53cc386334ec0bf7b0c7bc1c2d3f0/artifacts"
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.12.7
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.5.1
+    skops_trusted_types: null
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-a2b53cc386334ec0bf7b0c7bc1c2d3f0
+model_size_bytes: 134380
+model_uuid: m-a2b53cc386334ec0bf7b0c7bc1c2d3f0
+prompts: null
+run_id: 1c96cea66dfd477d9ee259d63176b0e7
+signature:
+  inputs: '[{"type": "long", "name": "qtdeTransacoes", "required": true}, {"type":
+    "long", "name": "qtdeDias", "required": true}, {"type": "double", "name": "mediaTransacoesDias",
+    "required": true}, {"type": "long", "name": "saldoPontos", "required": true},
+    {"type": "long", "name": "qtdePontosPos", "required": true}, {"type": "long",
+    "name": "qtdePontosNeg", "required": true}, {"type": "double", "name": "qtdeDiasUltimaTransacao",
+    "required": true}, {"type": "double", "name": "qtdeDiasPrimeiraTransacao", "required":
+    true}, {"type": "long", "name": "qtdSkuDistintos", "required": true}, {"type":
+    "long", "name": "qtdeChatMessage", "required": true}, {"type": "long", "name":
+    "qtdePresen\u00e7a", "required": true}, {"type": "long", "name": "qtdeTrocaStreamElements",
+    "required": true}, {"type": "long", "name": "qtdeChurn", "required": true}, {"type":
+    "long", "name": "qtdePonei", "required": true}, {"type": "long", "name": "qtdeAirflowLover",
+    "required": true}, {"type": "long", "name": "qtdePresencaStreak", "required":
+    true}, {"type": "long", "name": "qtdeDailyLoot", "required": true}, {"type": "long",
+    "name": "qtdeRLover", "required": true}, {"type": "long", "name": "qtdeVendaItemRPG",
+    "required": true}, {"type": "long", "name": "qtdeTransacoesD7", "required": true},
+    {"type": "long", "name": "qtdeDiasD7", "required": true}, {"type": "long", "name":
+    "saldoPontosD7", "required": true}, {"type": "long", "name": "qtdePontosPosD7",
+    "required": true}, {"type": "long", "name": "qtdePontosNegD7", "required": true},
+    {"type": "long", "name": "qtdeTransacoesD14", "required": true}, {"type": "long",
+    "name": "qtdeDiasD14", "required": true}, {"type": "long", "name": "saldoPontosD14",
+    "required": true}, {"type": "long", "name": "qtdePontosPosD14", "required": true},
+    {"type": "long", "name": "qtdePontosNegD14", "required": true}, {"type": "long",
+    "name": "qtdeTransacoesD28", "required": true}, {"type": "long", "name": "qtdeDiasD28",
+    "required": true}, {"type": "long", "name": "saldoPontosD28", "required": true},
+    {"type": "long", "name": "qtdePontosPosD28", "required": true}, {"type": "long",
+    "name": "qtdePontosNegD28", "required": true}, {"type": "double", "name": "propAvgQtdeTransacoes",
+    "required": true}, {"type": "double", "name": "propAvgQtdeDias", "required": true},
+    {"type": "double", "name": "propAvgMediaTransacoesDias", "required": true}, {"type":
+    "double", "name": "propAvgSaldoPontos", "required": true}, {"type": "double",
+    "name": "propAvgQtdePontosPos", "required": true}, {"type": "double", "name":
+    "propAvgQtdePontosNeg", "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "int64", "shape": [-1]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-08 09:25:51.101499'
